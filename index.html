@@ -1,0 +1,1475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Morpheme Game – Term 2</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <style>
+    :root {
+      --bg: #f7f7fb;
+      --card-bg: #ffffff;
+      --accent: #2b6cb0;
+      --accent-soft: #ebf4ff;
+      --correct: #2f855a;
+      --incorrect: #c53030;
+      --border: #d0d0e0;
+      --text-main: #13213c;
+      --text-muted: #55596b;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text-main);
+    }
+
+    .page {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 16px 12px 40px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 12px;
+    }
+
+    header h1 {
+      font-size: 1.4rem;
+      margin: 0;
+    }
+
+    header p {
+      margin: 4px 0 0;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .nav-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin: 10px 0 16px;
+      flex-wrap: wrap;
+    }
+
+    .nav-bar button {
+      flex: 1 1 80px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    .nav-bar button.primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .nav-bar button:active {
+      transform: scale(0.98);
+    }
+
+    .progress {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      text-align: right;
+      flex: 1 1 100%;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      padding: 14px 14px 10px;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.04);
+    }
+
+    .card-title {
+      font-size: 1rem;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .card-title span.label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 2px 6px;
+      border-radius: 999px;
+    }
+
+    .morpheme-main {
+      font-size: 1.6rem;
+      font-weight: 700;
+    }
+
+    .examples { display: none; }
+
+    .question-text {
+      font-size: 0.95rem;
+      margin: 4px 0 10px;
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .option {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+      cursor: pointer;
+      font-size: 0.95rem;
+      min-height: 38px;
+    }
+
+    .option .tick {
+      font-size: 0.95rem;
+      width: 18px;
+      text-align: center;
+    }
+
+    .option.correct-selected {
+      border-color: var(--correct);
+      background: #f0fff4;
+      color: var(--correct);
+      font-weight: 600;
+    }
+
+    .option.incorrect-selected {
+      border-color: var(--incorrect);
+      background: #fff5f5;
+      color: var(--incorrect);
+    }
+
+    .feedback {
+      font-size: 0.85rem;
+      margin-top: 6px;
+      min-height: 18px;
+    }
+
+    .feedback.correct { color: var(--correct); }
+    .feedback.incorrect { color: var(--incorrect); }
+
+    /* Part 2 */
+
+    .puzzle-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .puzzle-word {
+      font-weight: 600;
+      font-size: 1rem;
+    }
+
+    .puzzle-instruction {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .tile-bank {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .tile {
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--accent);
+      background: #fff;
+      font-size: 0.9rem;
+      cursor: pointer;
+      user-select: none;
+      touch-action: manipulation;
+      white-space: nowrap;
+    }
+
+    .tile.selected {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .columns {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    @media (min-width: 720px) {
+      .columns {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+      }
+    }
+
+    .drop-column {
+      border-radius: 10px;
+      border: 1px dashed var(--border);
+      min-height: 70px;
+      padding: 4px 6px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.8rem;
+      touch-action: manipulation;
+    }
+
+    .drop-column-header {
+      font-weight: 600;
+      font-size: 0.8rem;
+      margin-bottom: 2px;
+      color: var(--text-muted);
+    }
+
+    /* Column colours */
+    .drop-column[data-column-type="prefix"] {
+      background: #e6ffed;   /* light green */
+    }
+
+    .drop-column[data-column-type="root"] {
+      background: #ffe6f0;   /* light pink */
+    }
+
+    .drop-column[data-column-type="suffix"] {
+      background: #fff9d9;   /* light yellow */
+    }
+
+    .drop-column[data-column-type="greek"] {
+      background: #e6f0ff;   /* light blue */
+    }
+
+    .drop-column .tile {
+      border-radius: 999px;
+    }
+
+    .puzzle-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .puzzle-buttons button {
+      flex: 1 1 80px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .puzzle-buttons button.primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .puzzle-feedback {
+      font-size: 0.85rem;
+      margin-top: 6px;
+      min-height: 18px;
+    }
+
+    .puzzle-feedback.correct { color: var(--correct); }
+    .puzzle-feedback.incorrect { color: var(--incorrect); }
+
+    .small-note {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* End of game panel */
+    #endGame {
+      margin-top: 14px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px dashed var(--border);
+      background: #fefcf5;
+      font-size: 0.9rem;
+      display: none;
+    }
+
+    #endGame button {
+      margin-top: 8px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--accent);
+      background: var(--accent);
+      color: #fff;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header>
+      <h1>Level 1 Morpheme Game – Term 2</h1>
+      <p>Part 1: meanings &nbsp;•&nbsp; Part 2: sort morphemes into prefix, Greek form, root, suffix</p>
+    </header>
+
+    <div class="nav-bar">
+      <button id="prevBtn">◀ Previous</button>
+      <button id="nextBtn" class="primary">Next ▶</button>
+      <div class="progress" id="progressText"></div>
+    </div>
+
+    <!-- Part 1 -->
+    <section class="card" id="part1">
+      <div class="card-title">
+        <div>
+          <div class="morpheme-main" id="morphemeText"></div>
+          <div class="examples" id="examplesText"></div>
+        </div>
+        <span class="label" id="typeLabel"></span>
+      </div>
+
+      <div class="question-text">
+        What does this morpheme mean?
+      </div>
+
+      <div class="options" id="optionsContainer"></div>
+
+      <div class="feedback" id="feedbackPart1"></div>
+    </section>
+
+    <!-- Part 2 -->
+    <section class="card" id="part2">
+      <div class="puzzle-header">
+        <div class="puzzle-word">Build the word</div>
+        <div class="puzzle-instruction">
+          Tap a tile, then tap a column to move it.
+        </div>
+      </div>
+
+      <div class="tile-bank" id="tileBank"></div>
+
+      <div class="columns">
+        <div class="drop-column" data-column-type="prefix">
+          <div class="drop-column-header">Prefix</div>
+        </div>
+        <div class="drop-column" data-column-type="greek">
+          <div class="drop-column-header">Greek form</div>
+        </div>
+        <div class="drop-column" data-column-type="root">
+          <div class="drop-column-header">Root</div>
+        </div>
+        <div class="drop-column" data-column-type="suffix" data-suffix-index="1">
+          <div class="drop-column-header">Suffix 1</div>
+        </div>
+        <div class="drop-column" data-column-type="suffix" data-suffix-index="2">
+          <div class="drop-column-header">Suffix 2</div>
+        </div>
+      </div>
+
+      <div class="puzzle-buttons">
+        <button id="checkPuzzleBtn" class="primary">Check</button>
+        <button id="showAnswerBtn">Show correct</button>
+        <button id="resetPuzzleBtn">Reset tiles</button>
+      </div>
+
+      <div class="puzzle-feedback" id="puzzleFeedback"></div>
+      <div class="small-note">
+        Tiles come from the example words for this morpheme.
+      </div>
+
+      <div id="endGame">
+        <div>You’ve reached the end of the Term 2 morpheme game!</div>
+        <button id="tryAgainBtn">Try again from the beginning</button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // -----------------------------
+    // Term 2 morphemes (from your PPT)
+    // -----------------------------
+    const term2Morphemes = [
+      // Prefixes (green)
+      { id: "t2_pref_counter", morpheme: "counter", type: "prefix", meaning: "against",
+        examples: ["countermand", "countermanded", "counterproductive"] },
+      { id: "t2_pref_super", morpheme: "super", type: "prefix", meaning: "over",
+        examples: ["supervise", "superstar", "superlative"] },
+      { id: "t2_pref_cor", morpheme: "cor", type: "prefix", meaning: "with, together",
+        examples: ["correct", "corrected", "correlation"] },
+      { id: "t2_pref_di", morpheme: "di", type: "prefix", meaning: "away, apart",
+        examples: ["direct", "divert", "directions", "biodiversity"] },
+      { id: "t2_pref_pre", morpheme: "pre", type: "prefix", meaning: "before",
+        examples: ["preview", "precede", "prehistoric"] },
+      { id: "t2_pref_inter", morpheme: "inter", type: "prefix", meaning: "between",
+        examples: ["intercede", "interruption", "interconnected"] },
+      { id: "t2_pref_post", morpheme: "post", type: "prefix", meaning: "again, after",
+        examples: ["postscript", "postpone", "postgame"] },
+      { id: "t2_pref_uni", morpheme: "uni", type: "prefix", meaning: "one",
+        examples: ["uniform", "unicorn", "unicycle"] },
+
+      // Greek combining forms (blue)
+      { id: "t2_greek_bio", morpheme: "bio", type: "greek", meaning: "life",
+        examples: ["biology", "biography", "biodiversity"] },
+      { id: "t2_greek_auto", morpheme: "auto", type: "greek", meaning: "self",
+        examples: ["autopilot", "autograph", "autobiography", "autocorrection"] },
+      { id: "t2_greek_geo", morpheme: "geo", type: "greek", meaning: "earth",
+        examples: ["geography", "geoscientist", "geographer", "geology"] },
+      { id: "t2_greek_logy", morpheme: "logy", type: "greek", meaning: "study of",
+        examples: ["biology", "geology", "astrology"] },
+      { id: "t2_greek_graphy", morpheme: "graph(y)", type: "greek",
+        meaning: "a writing, drawing or picture of",
+        examples: ["biography", "autograph", "geography"] },
+      { id: "t2_greek_kilo", morpheme: "kilo", type: "greek", meaning: "thousand",
+        examples: ["kiloliters", "kilogram", "kilometre"] },
+      { id: "t2_greek_metre", morpheme: "metre", type: "greek", meaning: "measure",
+        examples: ["metre", "kilometre", "centimetre"] },
+      { id: "t2_greek_micro", morpheme: "micro", type: "greek", meaning: "small",
+        examples: ["microgram", "microwave", "microphone"] },
+      { id: "t2_greek_gram", morpheme: "gram", type: "greek", meaning: "small weight",
+        examples: ["grams", "kilogram", "milligram"] },
+
+      // Roots (pink)
+      { id: "t2_root_milli", morpheme: "milli", type: "root", meaning: "thousand",
+        examples: ["milligram", "millimetres", "millisecond"] },
+      { id: "t2_root_mand", morpheme: "mand", type: "root", meaning: "to order",
+        examples: ["demand", "command", "mandate"] },
+      { id: "t2_root_vise", morpheme: "vis(e)", type: "root", meaning: "to see",
+        examples: ["revise", "supervise", "improvise"] },
+      { id: "t2_root_vide", morpheme: "vid(e)", type: "root", meaning: "to see",
+        examples: ["divide", "video", "evidence"] },
+      { id: "t2_root_rect", morpheme: "rect", type: "root",
+        meaning: "to put or keep straight",
+        examples: ["correct", "rectangle", "rectified", "rectification", "rectifications", "historic"] },
+      { id: "t2_root_duce", morpheme: "duce", type: "root",
+        meaning: "to lead, bring forward",
+        examples: ["reduce", "produce", "deducing", "reduction", "reductions"] },
+      { id: "t2_root_duct", morpheme: "duct", type: "root",
+        meaning: "to lead, bring forward",
+        examples: ["product", "conduct"] },
+      { id: "t2_root_cede", morpheme: "cede", type: "root",
+        meaning: "to give way, yield",
+        examples: ["recede", "precede", "concede"] },
+      { id: "t2_root_cess", morpheme: "cess", type: "root",
+        meaning: "to give way, yield",
+        examples: ["recess", "excess", "accessible"] },
+      { id: "t2_root_script", morpheme: "script", type: "root",
+        meaning: "to write",
+        examples: ["scripted", "subscription", "prescription"] },
+      { id: "t2_root_scribe", morpheme: "scribe", type: "root",
+        meaning: "to write",
+        examples: ["inscribe", "prescribe", "subscribe"] },
+      { id: "t2_root_form", morpheme: "form", type: "root",
+        meaning: "to shape, to form",
+        examples: ["transform", "reforming", "information"] },
+      { id: "t2_root_man", morpheme: "man", type: "root",
+        meaning: "hand",
+        examples: ["manager", "manuscript", "manufacture"] },
+
+      // Suffixes (yellow)
+      { id: "t2_suf_angle", morpheme: "angle", type: "suffix",
+        meaning: "angle or corner",
+        examples: ["angled", "angular", "rectangle"] },
+      { id: "t2_suf_date", morpheme: "date", type: "suffix",
+        meaning: "to give",
+        examples: ["validate", "mandate", "accommodate"] },
+      { id: "t2_suf_ate", morpheme: "ate", type: "suffix",
+        meaning: "having the quality of",
+        examples: ["accurate", "passionate", "considerate"] },
+      { id: "t2_suf_ular", morpheme: "(ul)ar", type: "suffix",
+        meaning: "having the nature of, of the kind of",
+        examples: ["circular", "angular", "rectangular"] }
+    ];
+
+    const prefixList = term2Morphemes.filter(m => m.type === "prefix");
+    const rootList   = term2Morphemes.filter(m => m.type === "root");
+    const suffixList = term2Morphemes.filter(m => m.type === "suffix");
+    const greekList  = term2Morphemes.filter(m => m.type === "greek");
+
+    // -----------------------------
+    // Segmentation overrides – detailed splits
+    // -----------------------------
+    const segmentationOverrides = {
+      // Greek: bio / auto / geo / logy / graph(y) / kilo / metre / micro / gram
+      "biology": [
+        { text: "bio", type: "greek" },
+        { text: "logy", type: "greek" }
+      ],
+      "biography": [
+        { text: "bio", type: "greek" },
+        { text: "graph(y)", type: "greek" }
+      ],
+      "biodiversity": [
+        // Greek form first, then prefix di, then root, then suffix
+        { text: "bio", type: "greek" },
+        { text: "di", type: "prefix" },
+        { text: "vers", type: "root" },
+        { text: "ity", type: "suffix" }
+      ],
+
+      "autopilot": [
+        { text: "auto", type: "greek" },
+        { text: "pilot", type: "root" }
+      ],
+      "autograph": [
+        { text: "auto", type: "greek" },
+        { text: "graph(y)", type: "greek" }
+      ],
+      "autobiography": [
+        { text: "auto", type: "greek" },
+        { text: "bio", type: "greek" },
+        { text: "graph(y)", type: "greek" }
+      ],
+      "autocorrection": [
+        { text: "auto", type: "greek" },
+        { text: "cor", type: "prefix" },
+        { text: "rect", type: "root" },
+        { text: "ion", type: "suffix" }
+      ],
+
+      "geography": [
+        { text: "geo", type: "greek" },
+        { text: "graph(y)", type: "greek" }
+      ],
+      "geoscientist": [
+        { text: "geo", type: "greek" },
+        { text: "scient", type: "root" },
+        { text: "ist", type: "suffix" }
+      ],
+      "geographer": [
+        { text: "geo", type: "greek" },
+        { text: "graph", type: "greek" },
+        { text: "er", type: "suffix" }
+      ],
+
+      "geology": [
+        { text: "geo", type: "greek" },
+        { text: "logy", type: "greek" }
+      ],
+      "astrology": [
+        { text: "astro", type: "greek" },
+        { text: "logy", type: "greek" }
+      ],
+
+      "kiloliters": [
+        { text: "kilo", type: "greek" },
+        { text: "liter", type: "root" },
+        { text: "s", type: "suffix" }
+      ],
+      "kilogram": [
+        { text: "kilo", type: "greek" },
+        { text: "gram", type: "greek" }
+      ],
+      "kilometre": [
+        { text: "kilo", type: "greek" },
+        { text: "metre", type: "greek" }
+      ],
+
+      "metre": [
+        { text: "metre", type: "greek" }
+      ],
+      "centimetre": [
+        { text: "centi", type: "root" },
+        { text: "metre", type: "greek" }
+      ],
+
+      "microgram": [
+        { text: "micro", type: "greek" },
+        { text: "gram", type: "greek" }
+      ],
+      "microwave": [
+        { text: "micro", type: "greek" },
+        { text: "wave", type: "root" }
+      ],
+      "microphone": [
+        { text: "micro", type: "greek" },
+        { text: "phone", type: "root" }
+      ],
+
+      "grams": [
+        { text: "gram", type: "greek" },
+        { text: "s", type: "suffix" }
+      ],
+      "milligram": [
+        { text: "milli", type: "root" },
+        { text: "gram", type: "greek" }
+      ],
+
+      // milli
+      "millimetres": [
+        { text: "milli", type: "root" },
+        { text: "metre", type: "greek" },
+        { text: "s", type: "suffix" }
+      ],
+      "millisecond": [
+        { text: "milli", type: "root" },
+        { text: "second", type: "root" }
+      ],
+
+      // counter / mand / product
+      "countermand": [
+        { text: "counter", type: "prefix" },
+        { text: "mand", type: "root" }
+      ],
+      "countermanded": [
+        { text: "counter", type: "prefix" },
+        { text: "mand", type: "root" },
+        { text: "ed", type: "suffix" }
+      ],
+      "counterproductive": [
+        { text: "counter", type: "prefix" },
+        { text: "pro", type: "prefix" },
+        { text: "duct", type: "root" },
+        { text: "ive", type: "suffix" }
+      ],
+
+      // super
+      "supervise": [
+        { text: "super", type: "prefix" },
+        { text: "vise", type: "root" }
+      ],
+      "superstar": [
+        { text: "super", type: "prefix" },
+        { text: "star", type: "root" }
+      ],
+      "superlative": [
+        { text: "super", type: "prefix" },
+        { text: "lat", type: "root" },
+        { text: "ive", type: "suffix" }
+      ],
+
+      // pre / inter / uni
+      "preview": [
+        { text: "pre", type: "prefix" },
+        { text: "view", type: "root" }
+      ],
+      "precede": [
+        { text: "pre", type: "prefix" },
+        { text: "cede", type: "root" }
+      ],
+
+      "intercede": [
+        { text: "inter", type: "prefix" },
+        { text: "cede", type: "root" }
+      ],
+      "interruption": [
+        { text: "inter", type: "prefix" },
+        { text: "rupt", type: "root" },
+        { text: "ion", type: "suffix" }
+      ],
+      "interconnected": [
+        { text: "inter", type: "prefix" },
+        { text: "connect", type: "root" },
+        { text: "ed", type: "suffix" }
+      ],
+
+      "uniform": [
+        { text: "uni", type: "prefix" },
+        { text: "form", type: "root" }
+      ],
+      "unicycle": [
+        { text: "uni", type: "prefix" },
+        { text: "cycle", type: "root" }
+      ],
+
+      // rect & angle / (ul)ar & requested extra splits
+      "rectangle": [
+        { text: "rect", type: "root" },
+        { text: "angle", type: "suffix" }
+      ],
+      "rectangular": [
+        { text: "rect", type: "root" },
+        { text: "angle", type: "suffix" },
+        { text: "(ul)ar", type: "suffix" }
+      ],
+      "rectified": [
+        { text: "rect", type: "root" },
+        { text: "ify", type: "suffix" },
+        { text: "ed", type: "suffix" }
+      ],
+      "rectification": [
+        { text: "rect", type: "root" },
+        { text: "ify", type: "suffix" },
+        { text: "cation", type: "suffix" }
+      ],
+      "rectifications": [
+        { text: "rect", type: "root" },
+        { text: "ify", type: "suffix" },
+        { text: "cation", type: "suffix" },
+        { text: "s", type: "suffix" }
+      ],
+
+      "corrected": [
+        { text: "cor", type: "prefix" },
+        { text: "rect", type: "root" },
+        { text: "ed", type: "suffix" }
+      ],
+      "directions": [
+        { text: "di", type: "prefix" },
+        { text: "rect", type: "root" },
+        { text: "ion", type: "suffix" },
+        { text: "s", type: "suffix" }
+      ],
+
+      "angled": [
+        { text: "ang", type: "root" },
+        { text: "l", type: "root" },
+        { text: "ed", type: "suffix" }
+      ],
+      "angular": [
+        { text: "ang", type: "root" },
+        { text: "le", type: "root" },
+        { text: "(ul)ar", type: "suffix" }
+      ],
+      "circular": [
+        { text: "circul", type: "root" },
+        { text: "(ul)ar", type: "suffix" }
+      ],
+
+      // date / ate & the splits you requested
+      "validate": [
+        { text: "val", type: "root" },
+        { text: "id", type: "root" },
+        { text: "ate", type: "suffix" }
+      ],
+      "mandate": [
+        { text: "mand", type: "root" },
+        { text: "ate", type: "suffix" }
+      ],
+      "accommodate": [
+        { text: "a", type: "prefix" },
+        { text: "commod", type: "root" },
+        { text: "ate", type: "suffix" }
+      ],
+
+      "accurate": [
+        { text: "accur", type: "root" },
+        { text: "ate", type: "suffix" }
+      ],
+      "passionate": [
+        { text: "passion", type: "root" },
+        { text: "ate", type: "suffix" }
+      ],
+      "considerate": [
+        { text: "con", type: "prefix" },
+        { text: "sider", type: "root" },
+        { text: "ate", type: "suffix" }
+      ],
+
+      // MAND / DEMAND / COMMAND
+      "demand": [
+        { text: "de", type: "prefix" },
+        { text: "mand", type: "root" }
+      ],
+      "command": [
+        { text: "com", type: "prefix" },
+        { text: "mand", type: "root" }
+      ],
+
+      // VISE / VID / EVIDENCE / IM+PRO+VISE / RE+VISE
+      "improvise": [
+        { text: "im", type: "prefix" },
+        { text: "pro", type: "prefix" },
+        { text: "vise", type: "root" }
+      ],
+      "revise": [
+        { text: "re", type: "prefix" },
+        { text: "vise", type: "root" }
+      ],
+      "evidence": [
+        { text: "e", type: "prefix" },
+        { text: "vid", type: "root" },
+        { text: "ence", type: "suffix" }
+      ],
+
+      // DUCE / DUCT & requested splits
+      "deducing": [
+        { text: "de", type: "prefix" },
+        { text: "duce", type: "root" },
+        { text: "ing", type: "suffix" }
+      ],
+      "produce": [
+        { text: "pro", type: "prefix" },
+        { text: "duce", type: "root" }
+      ],
+      "reduce": [
+        { text: "re", type: "prefix" },
+        { text: "duce", type: "root" }
+      ],
+      "reduction": [
+        { text: "re", type: "prefix" },
+        { text: "duct", type: "root" },
+        { text: "ion", type: "suffix" }
+      ],
+      "reductions": [
+        { text: "re", type: "prefix" },
+        { text: "duct", type: "root" },
+        { text: "ion", type: "suffix" },
+        { text: "s", type: "suffix" }
+      ],
+      "conduct": [
+        { text: "con", type: "prefix" },
+        { text: "duct", type: "root" }
+      ],
+      "product": [
+        { text: "pro", type: "prefix" },
+        { text: "duct", type: "root" }
+      ],
+
+      // CEDE / CESS & requested splits
+      "recede": [
+        { text: "re", type: "prefix" },
+        { text: "cede", type: "root" }
+      ],
+      "concede": [
+        { text: "con", type: "prefix" },
+        { text: "cede", type: "root" }
+      ],
+
+      "excess": [
+        { text: "ex", type: "prefix" },
+        { text: "cess", type: "root" }
+      ],
+      "accessible": [
+        { text: "ac", type: "prefix" },
+        { text: "cess", type: "root" },
+        { text: "ible", type: "suffix" }
+      ],
+      "recess": [
+        { text: "re", type: "prefix" },
+        { text: "cess", type: "root" }
+      ],
+
+      // SCRIPT / SCRIBE & requested splits
+      "subscription": [
+        { text: "sub", type: "prefix" },
+        { text: "script", type: "root" },
+        { text: "ion", type: "suffix" }
+      ],
+      "scripted": [
+        { text: "script", type: "root" },
+        { text: "ed", type: "suffix" }
+      ],
+      "inscribe": [
+        { text: "in", type: "prefix" },
+        { text: "scribe", type: "root" }
+      ],
+      "subscribe": [
+        { text: "sub", type: "prefix" },
+        { text: "scribe", type: "root" }
+      ],
+      "prescription": [
+        { text: "pre", type: "prefix" },
+        { text: "script", type: "root" },
+        { text: "ion", type: "suffix" }
+      ],
+
+      // FORM & requested splits
+      "reforming": [
+        { text: "re", type: "prefix" },
+        { text: "form", type: "root" },
+        { text: "ing", type: "suffix" }
+      ],
+      "transform": [
+        { text: "trans", type: "prefix" },
+        { text: "form", type: "root" }
+      ],
+      "information": [
+        { text: "in", type: "prefix" },
+        { text: "format", type: "root" },
+        { text: "ion", type: "suffix" }
+      ],
+
+      // MAN / MANU & requested splits
+      "manuscript": [
+        { text: "manu", type: "root" },
+        { text: "script", type: "root" }
+      ],
+      "manufacture": [
+        { text: "manu", type: "root" },
+        { text: "fact", type: "root" },
+        { text: "ure", type: "suffix" }
+      ],
+      "manager": [
+        { text: "man", type: "root" },
+        { text: "ag", type: "root" },
+        { text: "er", type: "suffix" }
+      ],
+
+      // relation / historic
+      "relation": [
+        { text: "relat", type: "root" },
+        { text: "ion", type: "suffix" }
+      ],
+      "historic": [
+        { text: "histo", type: "root" },
+        { text: "ric", type: "suffix" }
+      ]
+    };
+
+    // -----------------------------
+    // State & DOM
+    // -----------------------------
+    let currentIndex = 0;
+    let selectedTileEl = null;
+    let hasRenderedOnce = false;
+
+    const morphemeTextEl     = document.getElementById("morphemeText");
+    const typeLabelEl        = document.getElementById("typeLabel");
+    const optionsContainerEl = document.getElementById("optionsContainer");
+    const feedbackPart1El    = document.getElementById("feedbackPart1");
+    const progressTextEl     = document.getElementById("progressText");
+
+    const tileBankEl         = document.getElementById("tileBank");
+    const puzzleFeedbackEl   = document.getElementById("puzzleFeedback");
+
+    const prevBtn            = document.getElementById("prevBtn");
+    const nextBtn            = document.getElementById("nextBtn");
+    const checkPuzzleBtn     = document.getElementById("checkPuzzleBtn");
+    const showAnswerBtn      = document.getElementById("showAnswerBtn");
+    const resetPuzzleBtn     = document.getElementById("resetPuzzleBtn");
+    const tryAgainBtn        = document.getElementById("tryAgainBtn");
+    const endGameEl          = document.getElementById("endGame");
+
+    const dropColumns        = document.querySelectorAll(".drop-column");
+    const columnsContainer   = document.querySelector(".columns");
+    const prefixCol          = document.querySelector('.drop-column[data-column-type="prefix"]');
+    const greekCol           = document.querySelector('.drop-column[data-column-type="greek"]');
+    const rootCol            = document.querySelector('.drop-column[data-column-type="root"]');
+    const suffixCol1         = document.querySelector('.drop-column[data-column-type="suffix"][data-suffix-index="1"]');
+    const suffixCol2         = document.querySelector('.drop-column[data-column-type="suffix"][data-suffix-index="2"]');
+
+    // Persisted state arrays (per question)
+    const part1State   = []; // { selectedIndex }
+    const puzzleStates = []; // { tiles: [{text,type,column}] }
+
+    // Build unique meanings & fixed options for all questions (no duplicates)
+    const uniqueMeanings = Array.from(
+      new Set(term2Morphemes.map(m => m.meaning))
+    );
+
+    const questionConfigs = [];
+    (function buildQuestionConfigs() {
+      let posCycle = -1;
+      term2Morphemes.forEach(item => {
+        const distractorMeanings = uniqueMeanings.filter(m => m !== item.meaning);
+        const shuffled = shuffle(distractorMeanings);
+        const d1 = shuffled[0] || item.meaning;
+        const d2 = shuffled[1] || item.meaning;
+
+        posCycle = (posCycle + 1) % 3;
+        const correctPos = posCycle;
+
+        const optionTexts = [];
+        let dIndex = 0;
+        for (let i = 0; i < 3; i++) {
+          if (i === correctPos) {
+            optionTexts.push({ text: item.meaning, correct: true });
+          } else {
+            optionTexts.push({ text: [d1, d2][dIndex++], correct: false });
+          }
+        }
+        questionConfigs.push({ options: optionTexts });
+      });
+    })();
+
+    // -----------------------------
+    // Helpers
+    // -----------------------------
+    function shuffle(array) {
+      const arr = array.slice();
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function capitaliseFirst(str) {
+      if (!str) return "";
+      return str.charAt(0).toUpperCase() + str.slice(1);
+    }
+
+    function updateSuffixColumns(needSecond) {
+      const suffixCols = document.querySelectorAll('.drop-column[data-column-type="suffix"]');
+      if (suffixCols.length > 1) {
+        suffixCols[1].style.display = needSecond ? "" : "none";
+      }
+    }
+
+    function updateGreekColumn(needGreek) {
+      if (!greekCol) return;
+      greekCol.style.display = needGreek ? "" : "none";
+    }
+
+    function applyColumnOrder(orderKeys) {
+      const map = {
+        prefix: prefixCol,
+        greek: greekCol,
+        root: rootCol,
+        suffix1: suffixCol1,
+        suffix2: suffixCol2
+      };
+      orderKeys.forEach(key => {
+        const col = map[key];
+        if (col && col.parentElement === columnsContainer) {
+          columnsContainer.appendChild(col);
+        }
+      });
+    }
+
+    function showEndPanelIfNeeded() {
+      if (currentIndex === term2Morphemes.length - 1) {
+        endGameEl.style.display = "block";
+      } else {
+        endGameEl.style.display = "none";
+      }
+    }
+
+    function saveCurrentState(index) {
+      if (!hasRenderedOnce) return;
+
+      // Part 1
+      const options = optionsContainerEl.querySelectorAll(".option");
+      let selectedIdx = -1;
+      options.forEach((opt, i) => {
+        if (opt.classList.contains("correct-selected") ||
+            opt.classList.contains("incorrect-selected")) {
+          selectedIdx = i;
+        }
+      });
+      if (selectedIdx !== -1) {
+        part1State[index] = { selectedIndex: selectedIdx };
+      }
+
+      // Part 2
+      const allTiles = document.querySelectorAll(".tile-bank .tile, .drop-column .tile");
+      if (allTiles.length > 0) {
+        const tilesData = Array.from(allTiles).map(tile => {
+          const parent = tile.parentElement;
+          let column = "bank";
+          if (parent.classList.contains("drop-column")) {
+            column = parent.dataset.columnType;
+          }
+          return {
+            text: tile.textContent,
+            type: tile.dataset.type,
+            column: column
+          };
+        });
+        puzzleStates[index] = { tiles: tilesData };
+      }
+    }
+
+    // -----------------------------
+    // Part 1 – meanings
+    // -----------------------------
+    function renderPart1() {
+      const item = term2Morphemes[currentIndex];
+      const config = questionConfigs[currentIndex];
+
+      morphemeTextEl.textContent = item.morpheme;
+      typeLabelEl.textContent = item.type === "greek"
+        ? "Greek form"
+        : capitaliseFirst(item.type);
+
+      optionsContainerEl.innerHTML = "";
+      feedbackPart1El.textContent = "";
+      feedbackPart1El.className = "feedback";
+
+      config.options.forEach((opt, idx) => {
+        const div = document.createElement("div");
+        div.className = "option";
+        div.dataset.correct = opt.correct ? "true" : "false";
+        div.dataset.index = idx;
+
+        const tickSpan = document.createElement("span");
+        tickSpan.className = "tick";
+        tickSpan.textContent = "";
+
+        const labelSpan = document.createElement("span");
+        labelSpan.textContent = opt.text;
+
+        div.appendChild(tickSpan);
+        div.appendChild(labelSpan);
+
+        div.addEventListener("click", () => handleOptionClick(div));
+        optionsContainerEl.appendChild(div);
+      });
+
+      // restore previous selection
+      const saved = part1State[currentIndex];
+      if (saved && typeof saved.selectedIndex === "number") {
+        const opts = optionsContainerEl.querySelectorAll(".option");
+        const optEl = opts[saved.selectedIndex];
+        if (optEl) {
+          handleOptionClick(optEl, true); // restoring
+        }
+      }
+
+      progressTextEl.textContent =
+        "Morpheme " + (currentIndex + 1) + " of " + term2Morphemes.length;
+
+      showEndPanelIfNeeded();
+    }
+
+    function handleOptionClick(optionEl, isRestoring = false) {
+      const isCorrect = optionEl.dataset.correct === "true";
+
+      const allOptions = optionsContainerEl.querySelectorAll(".option");
+      allOptions.forEach(opt => {
+        opt.classList.remove("correct-selected", "incorrect-selected");
+        const tickEl = opt.querySelector(".tick");
+        if (tickEl) tickEl.textContent = "";
+      });
+
+      if (isCorrect) {
+        optionEl.classList.add("correct-selected");
+        const tickEl = optionEl.querySelector(".tick");
+        if (tickEl) tickEl.textContent = "✓";
+        feedbackPart1El.textContent = "Correct!";
+        feedbackPart1El.className = "feedback correct";
+      } else {
+        optionEl.classList.add("incorrect-selected");
+        const tickEl = optionEl.querySelector(".tick");
+        if (tickEl) tickEl.textContent = "✗";
+        feedbackPart1El.textContent = "Not quite. Try again.";
+        feedbackPart1El.className = "feedback incorrect";
+      }
+
+      if (!isRestoring) {
+        const idx = parseInt(optionEl.dataset.index, 10);
+        part1State[currentIndex] = { selectedIndex: idx };
+      }
+    }
+
+    // -----------------------------
+    // Part 2 – tiles
+    // -----------------------------
+    function clearColumns() {
+      dropColumns.forEach(col => {
+        const header = col.querySelector(".drop-column-header");
+        col.innerHTML = "";
+        if (header) col.appendChild(header);
+      });
+      tileBankEl.innerHTML = "";
+      selectedTileEl = null;
+      puzzleFeedbackEl.textContent = "";
+      puzzleFeedbackEl.className = "puzzle-feedback";
+    }
+
+    function segmentWord(word) {
+      const lower = word.toLowerCase();
+      if (segmentationOverrides[lower]) {
+        return segmentationOverrides[lower].map(seg => ({ ...seg }));
+      }
+
+      const wordLower = lower;
+
+      // fallback: simple prefix/root/suffix guess using Term 2 lists
+      let prefixSeg = null;
+      let baseLower = wordLower;
+      let baseOrig  = word;
+
+      const sortedPrefixes = prefixList
+        .slice()
+        .sort((a, b) => b.morpheme.length - a.morpheme.length);
+
+      for (const p of sortedPrefixes) {
+        const mor = p.morpheme.toLowerCase();
+        if (wordLower.startsWith(mor)) {
+          prefixSeg = { text: p.morpheme, type: "prefix" };
+          baseLower = wordLower.slice(mor.length);
+          baseOrig  = word.slice(mor.length);
+          break;
+        }
+      }
+
+      let suffixSeg = null;
+      let rootLower = baseLower;
+      let rootOrig  = baseOrig;
+
+      const sortedSuffixes = suffixList
+        .slice()
+        .sort((a, b) => b.morpheme.length - a.morpheme.length);
+
+      for (const s of sortedSuffixes) {
+        const mor = s.morpheme.toLowerCase();
+        if (rootLower.endsWith(mor) && rootLower.length > mor.length) {
+          suffixSeg = { text: s.morpheme, type: "suffix" };
+          rootLower = rootLower.slice(0, -mor.length);
+          rootOrig  = rootOrig.slice(0, -s.morpheme.length);
+          break;
+        }
+      }
+
+      let rootSeg = null;
+      if (rootLower.length > 0) {
+        const matchingRoot = rootList.find(
+          r => r.morpheme.toLowerCase() === rootLower
+        ) || greekList.find(
+          g => g.morpheme.toLowerCase() === rootLower
+        );
+        if (matchingRoot) {
+          rootSeg = {
+            text: matchingRoot.morpheme,
+            type: matchingRoot.type === "greek" ? "greek" : "root"
+          };
+        } else {
+          rootSeg = { text: rootOrig, type: "root" };
+        }
+      }
+
+      const segments = [];
+      if (prefixSeg) segments.push(prefixSeg);
+      if (rootSeg)   segments.push(rootSeg);
+      if (suffixSeg) segments.push(suffixSeg);
+      return segments;
+    }
+
+    function computeTilesForMorpheme(item) {
+      const tiles = [];
+      const words = item.examples || [];
+
+      words.forEach(word => {
+        const segments = segmentWord(word);
+        segments.forEach(seg => {
+          tiles.push({ text: seg.text, type: seg.type });
+        });
+      });
+
+      // Ensure current morpheme tile appears at least once
+      const hasCurrent = tiles.some(
+        t => t.text === item.morpheme && t.type === item.type
+      );
+      if (!hasCurrent) {
+        tiles.push({ text: item.morpheme, type: item.type });
+      }
+
+      return tiles;
+    }
+
+    function renderPart2() {
+      const item = term2Morphemes[currentIndex];
+
+      // Decide column order:
+      // default: prefix, greek, root, suffix1, suffix2
+      // Q9 (index 8): greek, prefix, root, suffix1, suffix2 (so 'di' sits after Greek)
+      // Questions 15,17,18 (indices 14,16,17): root before Greek
+      const zeroIndex = currentIndex;
+      let order = ["prefix", "greek", "root", "suffix1", "suffix2"];
+      if (zeroIndex === 8) {
+        order = ["greek", "prefix", "root", "suffix1", "suffix2"];
+      } else if ([14, 16, 17].includes(zeroIndex)) {
+        order = ["prefix", "root", "greek", "suffix1", "suffix2"];
+      }
+      applyColumnOrder(order);
+
+      clearColumns();
+
+      let tiles;
+      const saved = puzzleStates[currentIndex];
+      if (saved && saved.tiles && saved.tiles.length) {
+        tiles = saved.tiles;
+      } else {
+        tiles = computeTilesForMorpheme(item);
+      }
+
+      const suffixCount = tiles.filter(t => t.type === "suffix").length;
+      const hasGreek    = tiles.some(t => t.type === "greek");
+
+      updateSuffixColumns(suffixCount > 1);
+      updateGreekColumn(hasGreek);
+
+      const tileList = saved ? tiles : shuffle(tiles);
+
+      tileList.forEach(tileData => {
+        const tileEl = document.createElement("div");
+        tileEl.className = "tile";
+        tileEl.textContent = tileData.text;
+        tileEl.dataset.type = tileData.type;
+
+        if (saved && tileData.column && tileData.column !== "bank") {
+          const targetCol = document.querySelector(
+            '.drop-column[data-column-type="' + tileData.column + '"]'
+          );
+          if (targetCol) {
+            targetCol.appendChild(tileEl);
+          } else {
+            tileBankEl.appendChild(tileEl);
+          }
+        } else {
+          tileBankEl.appendChild(tileEl);
+        }
+
+        tileEl.addEventListener("click", () => handleTileClick(tileEl));
+      });
+
+      showEndPanelIfNeeded();
+    }
+
+    function handleTileClick(tileEl) {
+      if (selectedTileEl === tileEl) {
+        tileEl.classList.remove("selected");
+        selectedTileEl = null;
+        return;
+      }
+      if (selectedTileEl) {
+        selectedTileEl.classList.remove("selected");
+      }
+      tileEl.classList.add("selected");
+      selectedTileEl = tileEl;
+    }
+
+    dropColumns.forEach(col => {
+      col.addEventListener("click", () => {
+        if (!selectedTileEl) return;
+        col.appendChild(selectedTileEl);
+        selectedTileEl.classList.remove("selected");
+        selectedTileEl = null;
+      });
+    });
+
+    function checkPuzzle() {
+      let allCorrect = true;
+
+      const allTiles = document.querySelectorAll(".tile-bank .tile, .drop-column .tile");
+      allTiles.forEach(tile => {
+        tile.style.outline = "none";
+      });
+
+      const placedTiles = document.querySelectorAll(".drop-column .tile");
+      if (placedTiles.length === 0) {
+        puzzleFeedbackEl.textContent = "Move tiles into the columns before checking.";
+        puzzleFeedbackEl.className = "puzzle-feedback incorrect";
+        return;
+      }
+
+      dropColumns.forEach(col => {
+        const colType = col.dataset.columnType;
+        const tiles = col.querySelectorAll(".tile");
+
+        tiles.forEach(tile => {
+          if (colType === tile.dataset.type) {
+            tile.style.outline = "2px solid " +
+              getComputedStyle(document.documentElement)
+                .getPropertyValue("--correct");
+          } else {
+            tile.style.outline = "2px solid " +
+              getComputedStyle(document.documentElement)
+                .getPropertyValue("--incorrect");
+            allCorrect = false;
+          }
+        });
+      });
+
+      if (allCorrect) {
+        puzzleFeedbackEl.textContent = "Well done – all morphemes are in the correct columns!";
+        puzzleFeedbackEl.className = "puzzle-feedback correct";
+      } else {
+        puzzleFeedbackEl.textContent = "Some tiles are in the wrong column. Check the colours and try again.";
+        puzzleFeedbackEl.className = "puzzle-feedback incorrect";
+      }
+    }
+
+    function showCorrectArrangement() {
+      const allTiles = document.querySelectorAll(".tile-bank .tile, .drop-column .tile");
+
+      allTiles.forEach(tile => {
+        const type = tile.dataset.type;
+        const targetCol = document.querySelector(
+          '.drop-column[data-column-type="' + type + '"]'
+        );
+        if (targetCol) {
+          targetCol.appendChild(tile);
+        }
+        tile.style.outline = "2px solid " +
+          getComputedStyle(document.documentElement)
+            .getPropertyValue("--correct");
+      });
+
+      puzzleFeedbackEl.textContent = "Here is one correct way to sort the morphemes.";
+      puzzleFeedbackEl.className = "puzzle-feedback correct";
+    }
+
+    function resetPuzzle() {
+      puzzleStates[currentIndex] = null;
+      renderPart2();
+    }
+
+    function resetAllStates() {
+      for (let i = 0; i < term2Morphemes.length; i++) {
+        part1State[i] = null;
+        puzzleStates[i] = null;
+      }
+    }
+
+    // -----------------------------
+    // Navigation
+    // -----------------------------
+    function goToIndex(newIndex) {
+      let target = newIndex;
+      if (target < 0) target = 0;
+      if (target >= term2Morphemes.length) target = term2Morphemes.length - 1;
+
+      if (hasRenderedOnce) {
+        saveCurrentState(currentIndex);
+      }
+
+      currentIndex = target;
+      renderPart1();
+      renderPart2();
+      hasRenderedOnce = true;
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    prevBtn.addEventListener("click", () => {
+      goToIndex(currentIndex - 1);
+    });
+
+    nextBtn.addEventListener("click", () => {
+      goToIndex(currentIndex + 1);
+    });
+
+    checkPuzzleBtn.addEventListener("click", checkPuzzle);
+    showAnswerBtn.addEventListener("click", showCorrectArrangement);
+    resetPuzzleBtn.addEventListener("click", resetPuzzle);
+
+    tryAgainBtn.addEventListener("click", () => {
+      resetAllStates();
+      goToIndex(0);
+    });
+
+    // -----------------------------
+    // Initial render
+    // -----------------------------
+    goToIndex(0);
+  </script>
+</body>
+</html>
